@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EFRS – Emergency Family Rescue System</title>
+    <meta name="description" content="Emergency Family Rescue System – Stay connected during disasters using QR-based identification and real-time tracking.">
+    <meta name="theme-color" content="#040d1a">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Ambient Background -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- Global Offline Banner -->
+    <div id="offline-banner" class="offline-banner hidden">
+        <i class="ph ph-wifi-slash"></i>
+        <span>Offline – Data stored locally</span>
+        <span class="sync-chip">Pending Sync</span>
+    </div>
+
+    <!-- ═══════════════ SCREEN 1: SPLASH ═══════════════ -->
+    <div id="screen-splash" class="screen active">
+        <div class="splash-inner">
+            <div class="splash-badge">EMERGENCY SYSTEM v2.0</div>
+            <div class="splash-icon-wrap">
+                <div class="splash-icon-ring"></div>
+                <div class="splash-icon-ring ring-2"></div>
+                <div class="splash-icon">
+                    <i class="ph-fill ph-shield-check"></i>
+                </div>
+            </div>
+            <h1 class="splash-title">EFRS</h1>
+            <p class="splash-subtitle">Emergency Family Rescue System</p>
+            <div class="splash-progress">
+                <div class="splash-progress-bar"></div>
+            </div>
+            <p class="splash-tagline">Identify · Locate · Reunite</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SCREEN 2: REGISTRATION ═══════════════ -->
+    <div id="screen-registration" class="screen">
+        <div class="screen-scroll">
+            <!-- Hero -->
+            <div class="reg-hero">
+                <div class="reg-hero-icon">
+                    <i class="ph-fill ph-shield-check"></i>
+                </div>
+                <h2>Register Your Family</h2>
+                <p class="text-muted">Create a secure profile so rescue teams can identify and reunite your family during emergencies.</p>
+            </div>
+
+            <form id="reg-form" class="glass-card" novalidate>
+                <!-- Photo Upload -->
+                <div class="photo-upload-section">
+                    <div id="photo-preview" class="photo-upload-ring" onclick="document.getElementById('photo-input').click()">
+                        <div class="photo-upload-inner">
+                            <i class="ph ph-camera-plus"></i>
+                            <span>Add Photo</span>
+                        </div>
+                    </div>
+                    <input type="file" id="photo-input" accept="image/*" style="display:none">
+                    <p class="photo-hint">Tap to add family head photo</p>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <div class="input-group">
+                    <label for="reg-name">Family Head Name <span class="required">*</span></label>
+                    <div class="input-wrap">
+                        <i class="ph ph-user-circle"></i>
+                        <input type="text" id="reg-name" placeholder="e.g. Arjun Sharma" required autocomplete="name">
+                    </div>
+                    <span class="field-error" id="err-name"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="reg-contact">Contact Number <span class="required">*</span></label>
+                    <div class="input-wrap">
+                        <i class="ph ph-phone"></i>
+                        <input type="tel" id="reg-contact" placeholder="e.g. +91 98765 43210" required autocomplete="tel">
+                    </div>
+                    <span class="field-error" id="err-contact"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="reg-address">Home Address</label>
+                    <div class="input-wrap">
+                        <i class="ph ph-house-line"></i>
+                        <input type="text" id="reg-address" placeholder="e.g. 12 Park Street, Block B" autocomplete="street-address">
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group" style="flex:1">
+                        <label for="reg-count">Dependents <span class="required">*</span></label>
+                        <div class="input-wrap">
+                            <i class="ph ph-users"></i>
+                            <input type="number" id="reg-count" placeholder="e.g. 3" min="1" max="20" required>
+                        </div>
+                        <span class="field-error" id="err-count"></span>
+                    </div>
+                    <div class="input-group" style="flex:1">
+                        <label for="reg-emergency">Emergency Code</label>
+                        <div class="input-wrap">
+                            <i class="ph ph-key"></i>
+                            <input type="text" id="reg-emergency" placeholder="e.g. 4-digit PIN" maxlength="6">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full mt-lg" id="reg-submit-btn">
+                    <i class="ph ph-arrow-right"></i>
+                    Continue to Members
+                </button>
+            </form>
+
+            <div class="dtil-trigger" onclick="showModal('modal-dtil')">
+                <i class="ph ph-info"></i> About DTIL Framework
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SCREEN 3: MEMBERS ═══════════════ -->
+    <div id="screen-members" class="screen">
+        <header class="app-header">
+            <button class="icon-btn" onclick="navTo('screen-registration')" aria-label="Back">
+                <i class="ph ph-arrow-left"></i>
+            </button>
+            <div class="header-center">
+                <h2>Family Members</h2>
+                <p class="header-sub" id="members-header-sub">Filling in details</p>
+            </div>
+            <div style="width:44px"></div>
+        </header>
+
+        <div class="screen-scroll">
+            <div class="info-chip">
+                <i class="ph ph-info"></i>
+                <span>The last member will be marked <strong>Missing</strong> for simulation. Fill all fields.</span>
+            </div>
+
+            <form id="members-form" novalidate>
+                <div id="members-inputs"></div>
+                <button type="submit" class="btn btn-primary btn-full mt-lg">
+                    <i class="ph ph-arrow-right"></i> Save & Continue
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SCREEN 4: LOCATION ═══════════════ -->
+    <div id="screen-location" class="screen">
+        <header class="app-header">
+            <button class="icon-btn" onclick="navTo('screen-members')" aria-label="Back">
+                <i class="ph ph-arrow-left"></i>
+            </button>
+            <div class="header-center">
+                <h2>Meeting Point</h2>
+                <p class="header-sub">Choose your safe rally point</p>
+            </div>
+            <div style="width:44px"></div>
+        </header>
+
+        <div class="screen-scroll">
+            <p class="section-hint text-muted">Select a predefined safe location or enter a custom meeting point for your family.</p>
+
+            <div class="location-grid" id="location-grid">
+                <div class="location-card" data-loc="Government School, Block 4">
+                    <div class="loc-icon"><i class="ph-fill ph-building"></i></div>
+                    <span class="loc-name">Govt. School</span>
+                    <span class="loc-sub">Block 4</span>
+                </div>
+                <div class="location-card" data-loc="Community Relief Camp A">
+                    <div class="loc-icon"><i class="ph-fill ph-tent"></i></div>
+                    <span class="loc-name">Relief Camp</span>
+                    <span class="loc-sub">Camp A</span>
+                </div>
+                <div class="location-card" data-loc="District Hospital Emergency Wing">
+                    <div class="loc-icon"><i class="ph-fill ph-hospital"></i></div>
+                    <span class="loc-name">District Hospital</span>
+                    <span class="loc-sub">Emergency Wing</span>
+                </div>
+                <div class="location-card" data-loc="Fire Station, Central Road">
+                    <div class="loc-icon"><i class="ph-fill ph-fire-truck"></i></div>
+                    <span class="loc-name">Fire Station</span>
+                    <span class="loc-sub">Central Road</span>
+                </div>
+                <div class="location-card" data-loc="Police Headquarters, Main Square">
+                    <div class="loc-icon"><i class="ph-fill ph-shield-star"></i></div>
+                    <span class="loc-name">Police HQ</span>
+                    <span class="loc-sub">Main Square</span>
+                </div>
+                <div class="location-card" data-loc="Town Hall Evacuation Center">
+                    <div class="loc-icon"><i class="ph-fill ph-buildings"></i></div>
+                    <span class="loc-name">Town Hall</span>
+                    <span class="loc-sub">Evacuation Center</span>
+                </div>
+            </div>
+
+            <div class="divider-or">— or enter custom —</div>
+
+            <div class="input-group">
+                <div class="input-wrap">
+                    <i class="ph ph-map-pin"></i>
+                    <input type="text" id="custom-loc" placeholder="Custom meeting point address...">
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-full mt-lg" onclick="submitLocation()" id="loc-submit-btn">
+                <i class="ph ph-qr-code"></i> Generate QR Codes
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SCREEN 5: QR CODES ═══════════════ -->
+    <div id="screen-qr" class="screen">
+        <header class="app-header">
+            <button class="icon-btn" onclick="navTo('screen-location')" aria-label="Back">
+                <i class="ph ph-arrow-left"></i>
+            </button>
+            <div class="header-center">
+                <h2>Family QR Codes</h2>
+                <p class="header-sub" id="qr-header-sub">Swipe to browse</p>
+            </div>
+            <div style="width:44px"></div>
+        </header>
+
+        <div class="screen-scroll flex-center">
+            <div class="qr-instruction">
+                <i class="ph ph-hand-swipe-right"></i>
+                Each member has a unique scannable QR code. Rescue teams scan these to identify and reunite members instantly.
+            </div>
+
+            <div id="qr-carousel" class="qr-carousel"></div>
+            <div id="qr-dots" class="qr-dots"></div>
+
+            <div class="qr-nav-row">
+                <button class="qr-nav-btn" id="qr-prev" onclick="switchQR(currentQR - 1)">
+                    <i class="ph ph-caret-left"></i>
+                </button>
+                <span id="qr-counter" class="qr-counter">1 / 1</span>
+                <button class="qr-nav-btn" id="qr-next" onclick="switchQR(currentQR + 1)">
+                    <i class="ph ph-caret-right"></i>
+                </button>
+            </div>
+
+            <button class="btn btn-primary btn-full mt-md" onclick="navTo('screen-home')">
+                <i class="ph ph-house"></i> Go to Dashboard
+            </button>
+
+            <button class="btn btn-rescue btn-full mt-sm" onclick="showRescuePortal()" id="btn-rescue-portal">
+                <i class="ph-fill ph-siren"></i> Rescue Team Scan View
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SCREEN 6: HOME / DASHBOARD ═══════════════ -->
+    <div id="screen-home" class="screen">
+        <!-- Dashboard Header -->
+        <div class="dash-header">
+            <div class="dash-header-left">
+                <div id="dash-avatar" class="dash-avatar"></div>
+                <div class="dash-header-info">
+                    <h3 id="dash-family-name">Family</h3>
+                    <p class="text-muted text-sm" id="dash-location">Meeting Point: —</p>
+                </div>
+            </div>
+            <div class="dash-header-actions">
+                <button class="icon-btn notif-btn" onclick="navTo('screen-notifications')" aria-label="Notifications">
+                    <i class="ph ph-bell"></i>
+                    <span id="notif-badge" class="notif-badge hidden">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="screen-scroll">
+            <!-- Status Bar -->
+            <div class="status-row">
+                <div class="status-pill" id="status-pill">
+                    <span class="status-dot"></span>
+                    <span id="status-pill-text">Monitoring Active</span>
+                </div>
+                <span class="text-xs text-muted" id="dash-updated">—</span>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon neutral"><i class="ph-fill ph-users"></i></div>
+                    <span class="stat-num" id="stat-total">0</span>
+                    <span class="stat-label">Total</span>
+                </div>
+                <div class="stat-card safe">
+                    <div class="stat-icon green"><i class="ph-fill ph-check-circle"></i></div>
+                    <span class="stat-num" id="stat-safe">0</span>
+                    <span class="stat-label">Safe</span>
+                </div>
+                <div class="stat-card missing">
+                    <div class="stat-icon red"><i class="ph-fill ph-warning-circle"></i></div>
+                    <span class="stat-num" id="stat-missing">0</span>
+                    <span class="stat-label">Missing</span>
+                </div>
+            </div>
+
+            <!-- Emergency Alert -->
+            <div id="dash-alert" class="emergency-alert hidden">
+                <div class="alert-icon-wrap">
+                    <i class="ph-fill ph-siren"></i>
+                </div>
+                <div class="alert-content">
+                    <strong>⚠ Member Missing</strong>
+                    <p id="dash-alert-text" class="text-sm">Rescue teams have been notified.</p>
+                </div>
+                <button class="alert-close" onclick="document.getElementById('dash-alert').classList.add('hidden')" aria-label="Close">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+
+            <!-- Members List -->
+            <div class="section-header">
+                <h4>Family Members</h4>
+                <button class="text-link" onclick="navTo('screen-qr')">
+                    View QRs <i class="ph ph-arrow-right"></i>
+                </button>
+            </div>
+            <div id="dash-members" class="members-list"></div>
+
+            <!-- Quick Actions -->
+            <div class="section-header mt-md">
+                <h4>Quick Actions</h4>
+            </div>
+            <div class="quick-actions">
+                <button class="qa-btn" onclick="navToNav('screen-scan','nav-scan')">
+                    <div class="qa-icon blue"><i class="ph-fill ph-scan"></i></div>
+                    <span>Scan QR</span>
+                </button>
+                <button class="qa-btn" onclick="navTo('screen-qr')">
+                    <div class="qa-icon purple"><i class="ph-fill ph-qr-code"></i></div>
+                    <span>My QRs</span>
+                </button>
+                <button class="qa-btn" onclick="navToNav('screen-map','nav-map')">
+                    <div class="qa-icon green"><i class="ph-fill ph-map-trifold"></i></div>
+                    <span>Live Map</span>
+                </button>
+                <button class="qa-btn" onclick="showModal('modal-sos')">
+                    <div class="qa-icon red"><i class="ph-fill ph-megaphone"></i></div>
+                    <span>SOS Alert</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Nav -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="navToNav('screen-home','nav-home')" id="nav-home">
+                <i class="ph-fill ph-house"></i><span>Home</span>
+            </button>
+            <button class="nav-item" onclick="navToNav('screen-scan','nav-scan')" id="nav-scan">
+                <i class="ph ph-scan"></i><span>Scan</span>
+            </button>
+            <button class="nav-item" onclick="navToNav('screen-map','nav-map')" id="nav-map">
+                <i class="ph ph-map-trifold"></i><span>Map</span>
+            </button>
+            <button class="nav-item" onclick="navToNav('screen-profile','nav-profile')" id="nav-profile">
+                <i class="ph ph-user"></i><span>Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ═══════════════ SCREEN 7: SCAN ═══════════════ -->
+    <div id="screen-scan" class="screen">
+        <header class="app-header">
+            <button class="icon-btn" onclick="navToNav('screen-home','nav-home')" aria-label="Back">
+                <i class="ph ph-arrow-left"></i>
+            </button>
+            <div class="header-center">
+                <h2>Rescue Scanner</h2>
+                <p class="header-sub">QR identification system</p>
+            </div>
+            <div style="width:44px"></div>
+        </header>
+
+        <div class="screen-scroll flex-center">
+            <div class="scanner-area">
+                <!-- Viewfinder -->
+                <div class="scanner-viewfinder" id="scanner-frame">
+                    <div class="vf-corner tl"></div>
+                    <div class="vf-corner tr"></div>
+                    <div class="vf-corner bl"></div>
+                    <div class="vf-corner br"></div>
+                    <div class="scanner-laser" id="scanner-laser"></div>
+                    <div class="scanner-overlay-text">Align QR Code Here</div>
+                </div>
+
+                <!-- Loading overlay -->
+                <div class="scanner-loading hidden" id="scanner-loading">
+                    <div class="loader-ring"></div>
+                    <p>Identifying member...</p>
+                </div>
+            </div>
+
+            <p class="scan-status-text" id="scan-hint">Point camera at a family member's QR code</p>
+
+            <button class="btn btn-primary btn-full" onclick="startScan()" id="btn-simulate-scan">
+                <i class="ph ph-scan"></i> Simulate Rescue Scan
+            </button>
+
+            <div class="info-card mt-lg">
+                <i class="ph ph-info"></i>
+                <div>
+                    <strong>For Rescue Teams</strong>
+                    <p>Scan a family member's QR to instantly retrieve their profile, family contact, and designated meeting point.</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item" onclick="navToNav('screen-home','nav-home')">
+                <i class="ph ph-house"></i><span>Home</span>
+            </button>
+            <button class="nav-item active">
+                <i class="ph-fill ph-scan"></i><span>Scan</span>
+            </button>
+            <button class="nav-item" onclick="navToNav('screen-map','nav-map')">
+                <i class="ph ph-map-trifold"></i><span>Map</span>
+            </button>
+            <button class="nav-item" onclick="navToNav('screen-profile','nav-profile')">
+                <i class="ph ph-user"></i><span>Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ═══════════════ SCREEN 8: FOUND / SCAN RESULT ═══════════════ -->
+    <div id="screen-found" class="screen">
+        <header class="app-header">
+            <button class="icon-btn" onclick="navTo('screen-scan')" aria-label="Back">
+                <i class="ph ph-arrow-left"></i>
+            </button>
+            <div class="header-center">
+                <h2>Member Identified</h2>
+                <p class="header-sub">QR Verified</p>
+            </div>
+            <div style="width:44px"></div>
+        </header>
+
+        <div class="screen-scroll flex-center">
+            <!-- Success animation -->
+            <div class="found-hero">
+                <div class="found-success-ring">
+                    <div class="found-success-icon">
+                        <i class="ph-fill ph-check-circle"></i>
+                    </div>
+                </div>
+                <p class="found-verified-text">QR Code Verified Successfully</p>
+            </div>
+
+            <!-- Member card -->
+            <div class="found-card glass-card">
+                <div id="found-avatar" class="found-avatar"></div>
+                <h3 id="found-name">—</h3>
+                <span id="found-status-badge" class="status-badge missing">Missing</span>
+
+                <div class="found-details-grid">
+                    <div class="found-detail">
+                        <span class="detail-label"><i class="ph ph-heart"></i> Relation</span>
+                        <span class="detail-val" id="found-relation">—</span>
+                    </div>
+                    <div class="found-detail">
+                        <span class="detail-label"><i class="ph ph-calendar"></i> Age</span>
+                        <span class="detail-val" id="found-age">—</span>
+                    </div>
+                    <div class="found-detail">
+                        <span class="detail-label"><i class="ph ph-users"></i> Family</span>
+                        <span class="detail-val" id="found-family">—</span>
+                    </div>
+                    <div class="found-detail">
+                        <span class="detail-label"><i class="ph ph-map-pin"></i> Meet Point</span>
+                        <span class="detail-val" id="found-location">—</span>
+                    </div>
+                </div>
+
+                <div class="found-contact-row">
+                    <i class="ph-fill ph-phone-call"></i>
+                    <span class="text-muted">Head Contact:</span>
+                    <span id="found-contact" class="contact-num">—</span>
+                </div>
+            </div>
+
+            <button id="btn-mark-found" class="btn btn-success btn-full mt-lg" onclick="markFound()">
+                <i class="ph ph-check"></i> Mark as Found & Reunited
+            </button>
+            <button class="btn btn-outline btn-full mt-sm" onclick="navTo('screen-scan')">
+                <i class="ph ph-scan"></i> Scan Another
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SCREEN 9: LIVE MAP ═══════════════ -->
+    <div id="screen-map" class="screen">
+        <header class="app-header map-header">
+            <button class="icon-btn" onclick="navToNav('screen-home','nav-home')" aria-label="Back">
+                <i class="ph ph-arrow-left"></i>
+            </button>
+            <div class="header-center">
+                <h2>Live Family Radar</h2>
+                <p class="header-sub">Real-time tracking simulation</p>
+            </div>
+            <button class="icon-btn" onclick="refreshMap()" aria-label="Refresh">
+                <i class="ph ph-arrows-clockwise" id="map-refresh-icon"></i>
+            </button>
+        </header>
+
+        <div class="map-container">
+            <!-- Map background -->
+            <div class="map-bg" id="map-bg">
+                <!-- Grid lines -->
+                <div class="map-grid"></div>
+
+                <!-- Roads -->
+                <div class="map-road road-h" style="top:28%"></div>
+                <div class="map-road road-h" style="top:58%"></div>
+                <div class="map-road road-v" style="left:33%"></div>
+                <div class="map-road road-v" style="left:68%"></div>
+
+                <!-- Zone labels -->
+                <div class="map-zone-label" style="top:12%;left:5%">Zone A</div>
+                <div class="map-zone-label" style="top:12%;left:40%">Zone B</div>
+                <div class="map-zone-label" style="top:12%;left:72%">Zone C</div>
+                <div class="map-zone-label" style="top:65%;left:5%">Zone D</div>
+                <div class="map-zone-label" style="top:65%;left:72%">Zone E</div>
+
+                <!-- Meeting point pin -->
+                <div class="map-pin meeting-pin" style="top:28%;left:33%">
+                    <div class="pin-icon green-pin"><i class="ph-fill ph-star"></i></div>
+                    <span id="map-location-label" class="pin-label">Camp</span>
+                </div>
+
+                <!-- Missing member pin -->
+                <div class="map-pin missing-pin" id="missing-pin" style="top:70%;left:72%">
+                    <div class="pin-icon red-pin"><i class="ph-fill ph-warning-circle"></i></div>
+                    <span id="map-missing-pin-label" class="pin-label">Missing</span>
+                </div>
+
+                <!-- You pin -->
+                <div class="map-pin you-pin" style="top:52%;left:57%">
+                    <div class="you-pulse-ring"></div>
+                    <div class="you-dot"></div>
+                    <span class="pin-label">You</span>
+                </div>
+
+                <!-- Rescue team -->
+                <div class="rescue-team-dot" id="rescue-dot">
+                    <div class="rescue-pulse-ring"></div>
+                    <div class="rescue-inner"><i class="ph-fill ph-first-aid"></i></div>
+                </div>
+            </div>
+
+            <!-- Map overlay card -->
+            <div class="map-overlay-card glass-card">
+                <div class="map-overlay-header">
+                    <h4>Location Overview</h4>
+                    <span class="live-chip"><span class="live-dot"></span> LIVE</span>
+                </div>
+                <div class="map-legend">
+                    <div class="legend-row">
+                        <span class="legend-dot indigo-dot"></span>
+                        <span>You (Safe)</span>
+                        <span class="legend-dist">0m</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-dot red-dot"></span>
+                        <span id="map-missing-name">Missing Member</span>
+                        <span class="legend-dist" id="map-missing-dist">~1.4km</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-dot green-dot"></span>
+                        <span>Meeting Point</span>
+                        <span class="legend-dist" id="map-meeting-label">—</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-dot yellow-dot"></span>
+                        <span>Rescue Team</span>
+                        <span class="legend-dist" id="map-rescue-dist">Approaching</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item" onclick="navToNav('screen-home','nav-home')">
+                <i class="ph ph-house"></i><span>Home</span>
+            </button>
+            <button class="nav-item" onclick="navToNav('screen-scan','nav-scan')">
+                <i class="ph ph-scan"></i><span>Scan</span>
+            </button>
+            <button class="nav-item active">
+                <i class="ph-fill ph-map-trifold"></i><span>Map</span>
+            </button>
+            <button class="nav-item" onclick="navToNav('screen-profile','nav-profile')">
+                <i class="ph ph-user"></i><span>Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ═══════════════ SCREEN 10: NOTIFICATIONS ═══════════════ -->
+    <div id="screen-notifications" class="screen">
+        <header class="app-header">
+            <button class="icon-btn" onclick="navTo('screen-home')" aria-label="Back">
+                <i class="ph ph-arrow-left"></i>
+            </button>
+            <div class="header-center">
+                <h2>Notifications</h2>
+                <p class="header-sub" id="notif-count-sub">No new alerts</p>
+            </div>
+            <button class="text-icon-btn" onclick="clearNotifications()">
+                <i class="ph ph-trash"></i>
+            </button>
+        </header>
+
+        <div class="screen-scroll">
+            <div id="notif-list" class="notif-list">
+                <div class="empty-state" id="notif-empty">
+                    <div class="empty-icon"><i class="ph ph-bell-slash"></i></div>
+                    <h4>All Clear</h4>
+                    <p>No notifications yet. They'll appear here when something happens.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SCREEN 11: PROFILE ═══════════════ -->
+    <div id="screen-profile" class="screen">
+        <header class="app-header">
+            <div style="width:44px"></div>
+            <div class="header-center">
+                <h2>Family Profile</h2>
+            </div>
+            <div style="width:44px"></div>
+        </header>
+
+        <div class="screen-scroll">
+            <!-- Profile Hero -->
+            <div class="profile-hero">
+                <div id="profile-avatar" class="profile-avatar"></div>
+                <h3 id="profile-name">—</h3>
+                <div class="profile-tags">
+                    <span class="tag blue-tag">Family Head</span>
+                    <span class="tag green-tag" id="profile-status-tag">Active Profile</span>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="glass-card profile-info-card">
+                <div class="profile-row">
+                    <div class="profile-row-icon blue-icon"><i class="ph ph-users"></i></div>
+                    <div class="profile-row-content">
+                        <span class="profile-row-label">Family Name</span>
+                        <strong id="p-family">—</strong>
+                    </div>
+                </div>
+                <div class="profile-row">
+                    <div class="profile-row-icon green-icon"><i class="ph ph-phone"></i></div>
+                    <div class="profile-row-content">
+                        <span class="profile-row-label">Contact</span>
+                        <strong id="p-contact">—</strong>
+                    </div>
+                </div>
+                <div class="profile-row">
+                    <div class="profile-row-icon red-icon"><i class="ph ph-map-pin"></i></div>
+                    <div class="profile-row-content">
+                        <span class="profile-row-label">Meeting Point</span>
+                        <strong id="p-location">—</strong>
+                    </div>
+                </div>
+                <div class="profile-row">
+                    <div class="profile-row-icon yellow-icon"><i class="ph ph-person-simple-walk"></i></div>
+                    <div class="profile-row-content">
+                        <span class="profile-row-label">Total Members</span>
+                        <strong id="p-total">—</strong>
+                    </div>
+                </div>
+                <div class="profile-row" style="border:none">
+                    <div class="profile-row-icon purple-icon"><i class="ph ph-clock"></i></div>
+                    <div class="profile-row-content">
+                        <span class="profile-row-label">Registered On</span>
+                        <strong id="p-date">—</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="profile-actions mt-lg">
+                <button class="action-btn" onclick="showModal('modal-dtil')">
+                    <div class="action-btn-icon blue-icon"><i class="ph ph-info"></i></div>
+                    <span>About DTIL Framework</span>
+                    <i class="ph ph-caret-right action-arrow"></i>
+                </button>
+                <button class="action-btn" onclick="navTo('screen-registration')">
+                    <div class="action-btn-icon green-icon"><i class="ph ph-pencil-simple"></i></div>
+                    <span>Edit Registration</span>
+                    <i class="ph ph-caret-right action-arrow"></i>
+                </button>
+                <button class="action-btn" onclick="navTo('screen-qr')">
+                    <div class="action-btn-icon purple-icon"><i class="ph ph-qr-code"></i></div>
+                    <span>View QR Codes</span>
+                    <i class="ph ph-caret-right action-arrow"></i>
+                </button>
+                <button class="action-btn danger-action" onclick="showModal('modal-logout')">
+                    <div class="action-btn-icon red-icon"><i class="ph ph-sign-out"></i></div>
+                    <span>Reset & Log Out</span>
+                    <i class="ph ph-caret-right action-arrow"></i>
+                </button>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item" onclick="navToNav('screen-home','nav-home')">
+                <i class="ph ph-house"></i><span>Home</span>
+            </button>
+            <button class="nav-item" onclick="navToNav('screen-scan','nav-scan')">
+                <i class="ph ph-scan"></i><span>Scan</span>
+            </button>
+            <button class="nav-item" onclick="navToNav('screen-map','nav-map')">
+                <i class="ph ph-map-trifold"></i><span>Map</span>
+            </button>
+            <button class="nav-item active">
+                <i class="ph-fill ph-user"></i><span>Profile</span>
+            </button>
+        </nav>
+    </div>
+
+</div><!-- /app-container -->
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- SOS Modal -->
+<div class="modal-overlay hidden" id="modal-sos">
+    <div class="modal-sheet glass-card">
+        <div class="modal-icon-wrap red-glow">
+            <i class="ph-fill ph-siren"></i>
+        </div>
+        <h3>Send SOS Alert?</h3>
+        <p>This will broadcast your location and distress signal to all nearby rescue teams and registered coordinators.</p>
+        <div class="modal-actions mt-lg">
+            <button class="btn btn-outline" onclick="hideModal('modal-sos')" style="flex:1">Cancel</button>
+            <button class="btn btn-danger" onclick="sendSOS()" style="flex:1">
+                <i class="ph ph-megaphone"></i> Send SOS
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Alert / Reunited Modal -->
+<div class="modal-overlay hidden" id="modal-alert">
+    <div class="modal-sheet glass-card">
+        <div class="modal-icon-wrap green-glow">
+            <i class="ph-fill ph-check-circle"></i>
+        </div>
+        <h3>Member Reunited!</h3>
+        <p>The family member has been successfully identified and marked as found. Family head has been notified.</p>
+        <button class="btn btn-success btn-full mt-lg" onclick="hideModal('modal-alert')">
+            <i class="ph ph-check"></i> Acknowledged
+        </button>
+    </div>
+</div>
+
+<!-- Logout Modal -->
+<div class="modal-overlay hidden" id="modal-logout">
+    <div class="modal-sheet glass-card">
+        <div class="modal-icon-wrap red-glow">
+            <i class="ph-fill ph-warning"></i>
+        </div>
+        <h3>Reset All Data?</h3>
+        <p>This permanently deletes your family profile, member records, and all stored data. This action cannot be undone.</p>
+        <div class="modal-actions mt-lg">
+            <button class="btn btn-outline" onclick="hideModal('modal-logout')" style="flex:1">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmLogout()" style="flex:1">
+                <i class="ph ph-trash"></i> Reset
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- DTIL Info Modal -->
+<div class="modal-overlay hidden" id="modal-dtil">
+    <div class="modal-sheet glass-card dtil-modal">
+        <div class="dtil-header">
+            <div class="modal-icon-wrap blue-glow">
+                <i class="ph-fill ph-lightbulb-filament"></i>
+            </div>
+            <h3>DTIL Framework</h3>
+            <p class="text-muted text-sm">Design Thinking in Learning</p>
+        </div>
+
+        <div class="dtil-grid">
+            <div class="dtil-item">
+                <div class="dtil-step-num">01</div>
+                <h4>❤️ Empathy</h4>
+                <p>During disasters (floods, earthquakes, conflict), families are separated. The emotional trauma of not knowing if loved ones are safe is a critical humanitarian challenge.</p>
+            </div>
+            <div class="dtil-item">
+                <div class="dtil-step-num">02</div>
+                <h4>🎯 Define</h4>
+                <p>Rescue teams lack a fast, decentralized way to identify found individuals, verify family origin, or alert guardians — causing delays and mis-reunifications.</p>
+            </div>
+            <div class="dtil-item">
+                <div class="dtil-step-num">03</div>
+                <h4>💡 Ideate</h4>
+                <p>A mobile-first PWA that pre-registers families, generates JSON-embedded QR codes per member, and enables scanning, tracking, and status updates — offline capable.</p>
+            </div>
+            <div class="dtil-item">
+                <div class="dtil-step-num">04</div>
+                <h4>🛠 Prototype</h4>
+                <p>This working app — featuring registration, QR generation, live tracking simulation, scan-to-reunite workflow, and localStorage persistence — is the functional prototype.</p>
+            </div>
+        </div>
+
+        <button class="btn btn-primary btn-full mt-lg" onclick="hideModal('modal-dtil')">Close</button>
+    </div>
+</div>
+
+<!-- Rescue Team Portal Modal -->
+<div class="modal-overlay hidden" id="modal-rescue">
+    <div class="modal-sheet modal-sheet--rescue glass-card">
+        <!-- Header -->
+        <div class="rescue-modal-header">
+            <div class="rescue-modal-badge">RESCUE TEAM PORTAL</div>
+            <div class="rescue-modal-title-row">
+                <div class="modal-icon-wrap rescue-glow">
+                    <i class="ph-fill ph-siren"></i>
+                </div>
+                <div>
+                    <h3 id="rp-family-name">Family Pass</h3>
+                    <p class="text-muted text-sm" id="rp-family-id">ID: EFRS-FAM</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- GPS Location -->
+        <div class="rescue-section">
+            <span class="rescue-section-label"><i class="ph ph-map-pin"></i> GPS Location</span>
+            <div id="rp-gps" class="rescue-gps-row">
+                <span class="text-muted text-sm">Location not captured</span>
+            </div>
+        </div>
+
+        <!-- Meeting Point -->
+        <div class="rescue-section">
+            <span class="rescue-section-label"><i class="ph ph-flag"></i> Meeting Point</span>
+            <p class="rescue-value" id="rp-meeting">—</p>
+        </div>
+
+        <!-- Contact -->
+        <div class="rescue-section">
+            <span class="rescue-section-label"><i class="ph ph-phone"></i> Head Contact</span>
+            <p class="rescue-value" id="rp-contact">—</p>
+        </div>
+
+        <!-- Members -->
+        <div class="rescue-section">
+            <span class="rescue-section-label"><i class="ph ph-users"></i> All Members</span>
+            <div id="rp-members" class="rescue-members"></div>
+        </div>
+
+        <button class="btn btn-outline btn-full mt-md" onclick="hideModal('modal-rescue')">
+            <i class="ph ph-x"></i> Close Portal
+        </button>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
